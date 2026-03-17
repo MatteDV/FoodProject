@@ -4,7 +4,6 @@ import it.unisalento.foodproject.domain.User;
 import it.unisalento.foodproject.dto.UserDTO;
 import it.unisalento.foodproject.dto.UserListDTO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
