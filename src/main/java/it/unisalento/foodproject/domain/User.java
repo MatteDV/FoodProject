@@ -4,23 +4,25 @@ import org.springframework.data.annotation.Id;
 
 public class User {
 
-    private String cf;
+    @Id
+    private String id;
     private String nome;
     private String cognome;
     private String email;
+    private String password;
     private int age;
     private int weight;
     private int height;
     private String sex;
     private double daily_calories;
 
-    @Id
-    public String getCf() {
-        return cf;
+
+    public String getId() {
+        return id;
     }
 
-    public void setCf(String cf) {
-        this.cf = cf;
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getNome() {
@@ -45,6 +47,14 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public int getAge() {

@@ -1,10 +1,11 @@
 package it.unisalento.foodproject.dto;
 
 public class UserDTO {
-    private String cf;
+    private String id;
     private String nome;
     private String cognome;
     private String email;
+    private String password;
     private int age;
     private int weight;
     private int height;
@@ -12,12 +13,12 @@ public class UserDTO {
     private double daily_calories;
 
 
-    public String getCf() {
-        return cf;
+    public String getId() {
+        return id;
     }
 
-    public void setCf(String cf) {
-        this.cf = cf;
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getNome() {
@@ -42,6 +43,14 @@ public class UserDTO {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+    
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public int getAge() {
