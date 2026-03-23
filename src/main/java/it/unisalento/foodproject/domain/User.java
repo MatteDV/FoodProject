@@ -1,6 +1,8 @@
 package it.unisalento.foodproject.domain;
 
 import org.springframework.data.annotation.Id;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDate;
 
 public class User {
 
@@ -10,7 +12,10 @@ public class User {
     private String cognome;
     private String email;
     private String password;
-    private int age;
+
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate birthDate;
+    
     private int weight;
     private int height;
     private String sex;
@@ -57,12 +62,12 @@ public class User {
         this.password = password;
     }
 
-    public int getAge() {
-        return age;
+    public LocalDate getBirthDate() {
+        return birthDate;
     }
 
-    public void setAge(int age) {
-        this.age = age;
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
 
     public int getWeight() {

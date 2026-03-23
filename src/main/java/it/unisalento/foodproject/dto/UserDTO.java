@@ -1,12 +1,18 @@
 package it.unisalento.foodproject.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import java.time.LocalDate;
+
 public class UserDTO {
     private String id;
     private String nome;
     private String cognome;
     private String email;
     private String password;
-    private int age;
+
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate birthDate;
+    
     private int weight;
     private int height;
     private String sex;
@@ -53,12 +59,12 @@ public class UserDTO {
         this.password = password;
     }
 
-    public int getAge() {
-        return age;
+    public LocalDate getBirthDate() {
+        return birthDate;
     }
 
-    public void setAge(int age) {
-        this.age = age;
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
 
     public int getWeight() {

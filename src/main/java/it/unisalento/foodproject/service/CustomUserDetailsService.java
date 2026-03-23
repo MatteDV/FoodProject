@@ -28,6 +28,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         //UserDetails userDetails = org.springframework.security.core.userdetails.User.withUsername(user.getEmail()).password(user.getPassword()).roles("USER").build();
         UserDetails userDetails = org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword())
+                .roles("USER")
                 .build();
         //System.out.println("UserDetails: " + userDetails.toString());     //Stampa i dettagli dell'utente
         return userDetails;
