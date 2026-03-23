@@ -1,9 +1,13 @@
 package it.unisalento.foodproject.restcontroller;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +24,49 @@ public class FoodRestController {
 
     @Autowired
     FoodRepository foodRepository;
+
+    // Carica csv valori nutrizionali
+    @PostConstruct
+    public void loadCsvDataToDatabase() {
+        // Controlla se è vuoto (mai caricato)
+        if (foodRepository.count() == 0) {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                    new ClassPathResource("nutrition.csv").getInputStream()))) {
+                String line;
+                boolean isFirstLine = true;
+                List<Food> foods = new ArrayList<>();
+                
+                while ((line = br.readLine()) != null) {
+                    if (isFirstLine) {
+                        isFirstLine = false;
+                        continue; // Salta prima riga (header)
+                    }
+                    // Ignora simboli
+                    String[] values = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+                    if (values.length >= 9) {
+                        // Rimuove doppi apici e spazi vuoti per ogni campo
+                        for (int i = 0; i < values.length; i++) {
+                            values[i] = values[i].replace("\"", "").trim();
+                        }
+                        Food food = new Food();
+                        food.setName(values[0]);
+                        food.setWeight(values[1]);
+                        food.setCalories((int) Double.parseDouble(values[2]));
+                        food.setProtein(Double.parseDouble(values[3]));
+                        food.setCarboHydrates(Double.parseDouble(values[4]));
+                        food.setFats(Double.parseDouble(values[5]));
+                        food.setFiber(Double.parseDouble(values[6]));
+                        food.setSugars(Double.parseDouble(values[7]));
+                        food.setSodium(Double.parseDouble(values[8]));
+                        foods.add(food);
+                    }
+                }
+                foodRepository.saveAll(foods);
+            } catch (Exception e) {
+                System.err.println("Errore nel caricamento del file CSV: " + e.getMessage());
+            }
+        }
+    }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public FoodListDTO getAllFoods() {
