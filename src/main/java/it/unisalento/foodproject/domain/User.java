@@ -18,8 +18,16 @@ public class User {
     
     private int weight;
     private int height;
-    private String sex;
-    private double daily_calories;
+    private String gender;
+    private double activityLevel;   // Sedentario, Leggermente attivo, Attivo, Molto attivo, Estremamente attivo
+    /*
+        Sedentario (poco/nessun esercizio): BMR * 1,2
+        Leggermente attivo (1-3 volte/settimana): BMR * 1,375
+        Moderatamente attivo (3-5 volte/settimana): BMR * 1,55
+        Molto attivo (6-7 volte/settimana): BMR * 1,725
+        Estremamente attivo (esercizio fisico 2 volte al giorno): BMR * 1,9
+    */
+    private double dailyCalories;
 
 
     public String getId() {
@@ -86,19 +94,27 @@ public class User {
         this.height = height;
     }
 
-    public String getSex() {
-        return sex;
+    public String getGender() {
+        return gender;
     }
 
-    public void setSex(String sex) {
-        this.sex = sex;
+    public void setGender(String gender) {
+        this.gender = gender;
     }
 
-    public double getDaily_calories() {
-        return daily_calories;
+    public double getActivityLevel() {
+        return activityLevel;
     }
 
-    public void setDaily_calories(double daily_calories) {
-        this.daily_calories = daily_calories;
+    public void setActivityLevel(double activityLevel) {
+        this.activityLevel = activityLevel;
+    }
+
+    public double getDailyCalories() {
+        return dailyCalories;
+    }
+
+    public void setDailyCalories(double dailyCalories) {
+        this.dailyCalories = dailyCalories;
     }
 }

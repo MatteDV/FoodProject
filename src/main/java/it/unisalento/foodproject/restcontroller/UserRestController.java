@@ -5,6 +5,7 @@ import it.unisalento.foodproject.dto.UserDTO;
 import it.unisalento.foodproject.dto.UserListDTO;
 import it.unisalento.foodproject.exceptions.UserNotFoundException;
 import it.unisalento.foodproject.repositories.UserRepository;
+import it.unisalento.foodproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,9 @@ public class UserRestController {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    UserService userService;
 
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -44,8 +48,9 @@ public class UserRestController {
             userDTO.setBirthDate(user.getBirthDate());
             userDTO.setWeight(user.getWeight());
             userDTO.setHeight(user.getHeight());
-            userDTO.setSex(user.getSex());
-            userDTO.setDaily_calories(user.getDaily_calories());
+            userDTO.setGender(user.getGender());
+            userDTO.setActivityLevel(user.getActivityLevel());
+            userDTO.setDailyCalories(user.getDailyCalories());
 
             list.add(userDTO);
         }
@@ -63,19 +68,69 @@ public class UserRestController {
         }
 
         User existingUser = existingUserOptional.get();
-        existingUser.setNome(userDTO.getNome());
-        existingUser.setCognome(userDTO.getCognome());
-        existingUser.setEmail(userDTO.getEmail());
-        existingUser.setPassword(passwordEncoder().encode(userDTO.getPassword()));
-        existingUser.setBirthDate(userDTO.getBirthDate());
-        existingUser.setWeight(userDTO.getWeight());
-        existingUser.setHeight(userDTO.getHeight());
-        existingUser.setSex(userDTO.getSex());
-        existingUser.setDaily_calories(userDTO.getDaily_calories());
+        
+        boolean infoChanged = false;
 
-        userRepository.save(existingUser);
+        // Aggiorna solo i campi effettivamente inviati
+        if (userDTO.getNome() != null && !userDTO.getNome().trim().isEmpty()) {
+            existingUser.setNome(userDTO.getNome());
+        }
+        if (userDTO.getCognome() != null && !userDTO.getCognome().trim().isEmpty()) {
+            existingUser.setCognome(userDTO.getCognome());
+        }
+        if (userDTO.getEmail() != null && !userDTO.getEmail().trim().isEmpty()) {
+            existingUser.setEmail(userDTO.getEmail());
+        }
+        if (userDTO.getPassword() != null && !userDTO.getPassword().trim().isEmpty()) {
+            existingUser.setPassword(passwordEncoder().encode(userDTO.getPassword()));
+        }
+        if (userDTO.getBirthDate() != null) {
+            existingUser.setBirthDate(userDTO.getBirthDate());
+            infoChanged = true;
+        }
+        if (userDTO.getWeight() > 0) {
+            existingUser.setWeight(userDTO.getWeight());
+            infoChanged = true;
+        }
+        if (userDTO.getHeight() > 0) {
+            existingUser.setHeight(userDTO.getHeight());
+            infoChanged = true;
+        }
+        if (userDTO.getGender() != null && !userDTO.getGender().trim().isEmpty()) {
+            existingUser.setGender(userDTO.getGender());
+            infoChanged = true;
+        }
+        if (userDTO.getActivityLevel() > 0) {
+            existingUser.setActivityLevel(userDTO.getActivityLevel());
+            infoChanged = true;
+        }
+        if (userDTO.getDailyCalories() > 0) {
+            existingUser.setDailyCalories(userDTO.getDailyCalories());
+        }
 
-        return ResponseEntity.ok(userDTO);
+        User updatedUser = userRepository.save(existingUser);
+
+        // Ricalcola in automatico le calorie se sono cambiati peso, altezza, età, sesso o livello di attività
+        if (infoChanged) {
+            userService.calculateDailyCalories(updatedUser.getEmail());
+            updatedUser = userRepository.findById(updatedUser.getId()).get(); // Ricarica con i nuovi dati calcolati
+        }
+
+        // Costruisci il DTO di risposta evitando di mostrare la password
+        UserDTO updatedUserDTO = new UserDTO();
+        updatedUserDTO.setId(updatedUser.getId());
+        updatedUserDTO.setNome(updatedUser.getNome());
+        updatedUserDTO.setCognome(updatedUser.getCognome());
+        updatedUserDTO.setEmail(updatedUser.getEmail());
+        updatedUserDTO.setPassword(null);
+        updatedUserDTO.setBirthDate(updatedUser.getBirthDate());
+        updatedUserDTO.setWeight(updatedUser.getWeight());
+        updatedUserDTO.setHeight(updatedUser.getHeight());
+        updatedUserDTO.setGender(updatedUser.getGender());
+        updatedUserDTO.setActivityLevel(updatedUser.getActivityLevel());
+        updatedUserDTO.setDailyCalories(updatedUser.getDailyCalories());
+
+        return ResponseEntity.ok(updatedUserDTO);
     }
 
 

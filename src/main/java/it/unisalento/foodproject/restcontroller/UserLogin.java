@@ -6,6 +6,7 @@ import it.unisalento.foodproject.dto.LoginDTO;
 import it.unisalento.foodproject.dto.UserDTO;
 import it.unisalento.foodproject.repositories.UserRepository;
 import it.unisalento.foodproject.security.JwtUtilities;
+import it.unisalento.foodproject.service.UserService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -37,6 +38,9 @@ public class UserLogin {
     @Autowired
     private JwtUtilities jwtUtilities;
 
+    @Autowired
+    private UserService userService;
+
     // NO JWT RICHIESTO
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public ResponseEntity<?> createAuthenticationToken(@RequestBody LoginDTO loginDTO) {
@@ -60,6 +64,10 @@ public class UserLogin {
     // NO JWT RICHIESTO
     @RequestMapping(value = "/register", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
     public UserDTO insert(@RequestBody UserDTO userDTO) {
+        if(userRepository.findByEmail(userDTO.getEmail()) != null) {
+            throw new RuntimeException("Questa email è già registrata!");
+        }
+
         User user = new User();
         user.setNome(userDTO.getNome());
         user.setCognome(userDTO.getCognome());
@@ -68,15 +76,20 @@ public class UserLogin {
         user.setBirthDate(userDTO.getBirthDate());
         user.setWeight(userDTO.getWeight());
         user.setHeight(userDTO.getHeight());
-        user.setSex(userDTO.getSex());
-        user.setDaily_calories(userDTO.getDaily_calories());
-
-        if(userRepository.findByEmail(user.getEmail()) != null) {
-            throw new RuntimeException("Questa email è già registrata!");
-        }
+        user.setGender(userDTO.getGender());
+        user.setActivityLevel(userDTO.getActivityLevel());
 
         User savedUser = userRepository.save(user);
+
+        // Calcola le calorie in automatico se sono presenti i dati fisici
+        if (savedUser.getBirthDate() != null && savedUser.getWeight() > 0 && savedUser.getHeight() > 0 && savedUser.getActivityLevel() > 0) {
+            userService.calculateDailyCalories(savedUser.getEmail());
+            savedUser = userRepository.findById(savedUser.getId()).get(); // Recupera il dato calcolato
+        }
+
         userDTO.setId(savedUser.getId());
+        userDTO.setDailyCalories(savedUser.getDailyCalories());
+        userDTO.setPassword(null); // Evita di rimandare la password in chiaro nel JSON di risposta
 
         return userDTO;
     }

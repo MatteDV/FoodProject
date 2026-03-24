@@ -21,8 +21,7 @@ public class FoodRecognitionService {
     private OrtEnvironment env;
     private OrtSession inceptionSession;
     private OrtSession efficientNetSession;
-    
-    // Classi ordinate
+
     private final List<String> classLabels = Arrays.asList(
         "apple_pie", "baby_back_ribs", "baklava", "beef_carpaccio", "beef_tartare",
         "beet_salad", "beignets", "bibimbap", "bread_pudding", "breakfast_burrito",
@@ -90,7 +89,7 @@ public class FoodRecognitionService {
             }
         }
 
-        // 5. Restituisci il nome del cibo (puoi formattarlo a piacere)
+        // 5. Restituisci il nome del cibo (p
         return classLabels.get(bestIndex);
     }
 
