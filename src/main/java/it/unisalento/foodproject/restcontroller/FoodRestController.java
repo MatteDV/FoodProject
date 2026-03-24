@@ -8,14 +8,17 @@ import java.util.Optional;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.multipart.MultipartFile;
 
 import it.unisalento.foodproject.domain.Food;
 import it.unisalento.foodproject.dto.FoodDTO;
 import it.unisalento.foodproject.dto.FoodListDTO;
 import it.unisalento.foodproject.repositories.FoodRepository;
+import it.unisalento.foodproject.service.FoodRecognitionService;
 
 @RestController
 @RequestMapping("/api/foods")
@@ -119,5 +122,6 @@ public class FoodRestController {
 
         return foodList;
     }
+
 
 }

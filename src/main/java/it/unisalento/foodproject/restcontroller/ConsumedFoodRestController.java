@@ -1,6 +1,7 @@
 package it.unisalento.foodproject.restcontroller;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +64,7 @@ public class ConsumedFoodRestController {
             consumedFoodDTO.setUserId(consumedFood.getUserId());
             consumedFoodDTO.setFoodId(consumedFood.getFoodId());
             consumedFoodDTO.setConsumptionDate(consumedFood.getConsumptionDate());
+            consumedFoodDTO.setConsumptionTime(consumedFood.getConsumptionTime());
 
             list.add(consumedFoodDTO);
         }
@@ -89,6 +91,7 @@ public class ConsumedFoodRestController {
         consumedFood.setUserId(userId);
         consumedFood.setFoodId(foodId);
         consumedFood.setConsumptionDate(LocalDate.now());
+        consumedFood.setConsumptionTime(LocalTime.now());
 
         ConsumedFood savedConsumedFood = consumedFoodRepository.save(consumedFood);
 
@@ -97,6 +100,7 @@ public class ConsumedFoodRestController {
         consumedFoodDTO.setUserId(savedConsumedFood.getUserId());
         consumedFoodDTO.setFoodId(savedConsumedFood.getFoodId());
         consumedFoodDTO.setConsumptionDate(savedConsumedFood.getConsumptionDate());
+        consumedFoodDTO.setConsumptionTime(savedConsumedFood.getConsumptionTime());
 
         return ResponseEntity.ok(consumedFoodDTO);
     }
@@ -118,4 +122,46 @@ public class ConsumedFoodRestController {
     }
 
     
+    @RequestMapping(value = "/update/{consumedFoodId}", method = RequestMethod.PUT)
+    public ResponseEntity<ConsumedFoodDTO> updateConsumedFood(@PathVariable String consumedFoodId, @RequestBody ConsumedFoodDTO consumedFoodDTO) {
+        
+        Optional<ConsumedFood> existingConsumedFoodOptional = consumedFoodRepository.findById(consumedFoodId);
+        if (!existingConsumedFoodOptional.isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ConsumedFood existingConsumedFood = existingConsumedFoodOptional.get();
+        existingConsumedFood.setUserId(consumedFoodDTO.getUserId());
+        existingConsumedFood.setFoodId(consumedFoodDTO.getFoodId());
+        existingConsumedFood.setConsumptionDate(consumedFoodDTO.getConsumptionDate());
+        existingConsumedFood.setConsumptionTime(consumedFoodDTO.getConsumptionTime());
+
+        consumedFoodRepository.save(existingConsumedFood);
+
+        return ResponseEntity.ok(consumedFoodDTO);
+
+    }
+
+
+    @RequestMapping(value = "/", method = RequestMethod.GET)
+    public ConsumedFoodListDTO getAllConsumedFoods() {
+        ConsumedFoodListDTO foodList = new ConsumedFoodListDTO();
+        ArrayList<ConsumedFoodDTO> list = new ArrayList<>();
+        foodList.setList(list);
+        List<ConsumedFood> consumedFoods = consumedFoodRepository.findAll();
+
+        for (ConsumedFood consumedFood : consumedFoods) {
+            ConsumedFoodDTO consumedFoodDTO = new ConsumedFoodDTO();
+            consumedFoodDTO.setId(consumedFood.getId());
+            consumedFoodDTO.setUserId(consumedFood.getUserId());
+            consumedFoodDTO.setFoodId(consumedFood.getFoodId());
+            consumedFoodDTO.setConsumptionDate(consumedFood.getConsumptionDate());
+            consumedFoodDTO.setConsumptionTime(consumedFood.getConsumptionTime());
+
+            list.add(consumedFoodDTO);
+        }
+
+        return foodList;
+    }
+
 }

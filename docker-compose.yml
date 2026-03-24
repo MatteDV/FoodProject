@@ -5,9 +5,13 @@ services:
   my-sba:
     platform: linux/x86_64
     #image: openjdk:17-jdk-alpine
-    image: eclipse-temurin:17-jdk-alpine
+    #image: eclipse-temurin:17-jdk-alpine
+    image: eclipse-temurin:17-jdk-jammy
+
 
     container_name: mysbaimage
+    environment:
+      - TZ=Europe/Rome
     ports:
       - 8080:8080
       - 8000:8000

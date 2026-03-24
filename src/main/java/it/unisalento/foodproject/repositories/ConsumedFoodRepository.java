@@ -9,4 +9,5 @@ import java.util.List;
 public interface ConsumedFoodRepository extends MongoRepository<ConsumedFood, String> {
     
     List<ConsumedFood> findByUserIdAndConsumptionDate(String userId, LocalDate consumptionDate);
+    
 }

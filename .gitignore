@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Modelli di Machine Learning / File di grandi dimensioni ###
+/src/main/resources/models/
+*.onnx
