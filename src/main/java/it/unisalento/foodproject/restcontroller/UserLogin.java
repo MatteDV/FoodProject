@@ -11,7 +11,6 @@ import it.unisalento.foodproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -81,15 +80,15 @@ public class UserLogin {
 
         User savedUser = userRepository.save(user);
 
-        // Calcola le calorie in automatico se sono presenti i dati fisici
+        // Calcola le calorie in automatico
         if (savedUser.getBirthDate() != null && savedUser.getWeight() > 0 && savedUser.getHeight() > 0 && savedUser.getActivityLevel() > 0) {
             userService.calculateDailyCalories(savedUser.getEmail());
-            savedUser = userRepository.findById(savedUser.getId()).get(); // Recupera il dato calcolato
+            savedUser = userRepository.findById(savedUser.getId()).get();
         }
 
         userDTO.setId(savedUser.getId());
         userDTO.setDailyCalories(savedUser.getDailyCalories());
-        userDTO.setPassword(null); // Evita di rimandare la password in chiaro nel JSON di risposta
+        userDTO.setPassword(null);
 
         return userDTO;
     }

@@ -7,12 +7,15 @@ import it.unisalento.foodproject.exceptions.UserNotFoundException;
 import it.unisalento.foodproject.repositories.UserRepository;
 import it.unisalento.foodproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static it.unisalento.foodproject.configuration.SecurityConfig.passwordEncoder;
@@ -155,5 +158,9 @@ public class UserRestController {
         return user.getId();
     }
 
+    @RequestMapping(value = "/daily-progress/{email}/{date}", method = RequestMethod.GET)
+    public Map<String, Double> getDailyProgress(@PathVariable String email, @PathVariable @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate date) {
+        return userService.getDailyProgress(email, date);
+    }
     
 }

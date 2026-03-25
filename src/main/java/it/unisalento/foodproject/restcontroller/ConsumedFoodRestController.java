@@ -131,15 +131,30 @@ public class ConsumedFoodRestController {
         }
 
         ConsumedFood existingConsumedFood = existingConsumedFoodOptional.get();
-        existingConsumedFood.setUserId(consumedFoodDTO.getUserId());
-        existingConsumedFood.setFoodId(consumedFoodDTO.getFoodId());
-        existingConsumedFood.setConsumptionDate(consumedFoodDTO.getConsumptionDate());
-        existingConsumedFood.setConsumptionTime(consumedFoodDTO.getConsumptionTime());
 
-        consumedFoodRepository.save(existingConsumedFood);
+        if (consumedFoodDTO.getUserId() != null && !consumedFoodDTO.getUserId().trim().isEmpty()) {
+            existingConsumedFood.setUserId(consumedFoodDTO.getUserId());
+        }
+        if (consumedFoodDTO.getFoodId() != null && !consumedFoodDTO.getFoodId().trim().isEmpty()) {
+            existingConsumedFood.setFoodId(consumedFoodDTO.getFoodId());
+        }
+        if (consumedFoodDTO.getConsumptionDate() != null) {
+            existingConsumedFood.setConsumptionDate(consumedFoodDTO.getConsumptionDate());
+        }
+        if (consumedFoodDTO.getConsumptionTime() != null) {
+            existingConsumedFood.setConsumptionTime(consumedFoodDTO.getConsumptionTime());
+        }
 
-        return ResponseEntity.ok(consumedFoodDTO);
+        ConsumedFood updatedConsumedFood = consumedFoodRepository.save(existingConsumedFood);
 
+        ConsumedFoodDTO responseDTO = new ConsumedFoodDTO();
+        responseDTO.setId(updatedConsumedFood.getId());
+        responseDTO.setUserId(updatedConsumedFood.getUserId());
+        responseDTO.setFoodId(updatedConsumedFood.getFoodId());
+        responseDTO.setConsumptionDate(updatedConsumedFood.getConsumptionDate());
+        responseDTO.setConsumptionTime(updatedConsumedFood.getConsumptionTime());
+
+        return ResponseEntity.ok(responseDTO);
     }
 
 
