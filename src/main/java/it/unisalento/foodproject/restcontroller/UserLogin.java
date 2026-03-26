@@ -52,10 +52,12 @@ public class UserLogin {
         );
         User user = userRepository.findByEmail(authentication.getName());
         if(user == null) {
+            System.out.println("Utente non trovato: " + loginDTO.getEmail());
             throw new UsernameNotFoundException(loginDTO.getEmail());
         }
         SecurityContextHolder.getContext().setAuthentication(authentication);
         final String jwt = jwtUtilities.generateToken(user.getEmail());
+        System.out.println("JWT generato: " + jwt);
         return ResponseEntity.ok(new AuthenticationResponseDTO(jwt));
 
     }

@@ -149,13 +149,28 @@ public class UserRestController {
 
     // Ritorna id dall'email (email salvata nel JWT)
     @RequestMapping(value = "/search/{email}", method = RequestMethod.GET)
-    public String searchByEmail(@PathVariable String email) throws UserNotFoundException {
+    public UserDTO searchByEmail(@PathVariable String email) throws UserNotFoundException {
         User user = userRepository.findByEmail(email);
         if (user == null) {
             throw new UserNotFoundException();
         }
 
-        return user.getId();
+        UserDTO userDTO = new UserDTO();
+        userDTO.setId(user.getId());
+        userDTO.setNome(user.getNome());
+        userDTO.setCognome(user.getCognome());
+        userDTO.setEmail(user.getEmail());
+        userDTO.setPassword(null);
+        userDTO.setBirthDate(user.getBirthDate());
+        userDTO.setWeight(user.getWeight());
+        userDTO.setHeight(user.getHeight());
+        userDTO.setGender(user.getGender());
+        userDTO.setActivityLevel(user.getActivityLevel());
+        userDTO.setDailyCalories(user.getDailyCalories());
+
+        return userDTO;
+
+        
     }
 
     @RequestMapping(value = "/daily-progress/{email}/{date}", method = RequestMethod.GET)
