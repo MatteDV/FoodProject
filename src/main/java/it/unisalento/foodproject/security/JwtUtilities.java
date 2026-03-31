@@ -3,6 +3,7 @@ package it.unisalento.foodproject.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,9 @@ import java.util.Map;
 import java.util.function.Function;
 
 import static it.unisalento.foodproject.security.SecurityConstans.JWT_SECRET;
+import it.unisalento.foodproject.service.CustomUserDetailsService;
+import it.unisalento.foodproject.domain.User;
+import it.unisalento.foodproject.repositories.UserRepository;
 
 @Service
 public class JwtUtilities {
@@ -36,15 +40,29 @@ public class JwtUtilities {
         return extractExpiration(token).before(new Date());
     }
 
-    public String generateToken(String username) {
+//    public String generateToken(String username) {
+//        Map<String, Object> claims = new HashMap<>();
+//        return createToken(claims, username);
+//    }
+    @Autowired
+    private UserRepository userRepository;
+
+    public String generateToken(String email) {
+        User userDetails = userRepository.findByEmail(email);
+        if (userDetails == null) {
+            throw new IllegalArgumentException("Utente non trovato: " + email);
+        }
         Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, username);
+        claims.put("id", userDetails.getId()); 
+    
+        System.out.println("Generating token for user: " + email + " with ID: " + userDetails.getId());
+        return createToken(claims, email);
     }
 
     private String createToken(Map<String, Object> claims, String subject) {
 
         return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10))  //tempo prima di rifare il login
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) //L'expiration definisce il tempo di scadenza del token.
                 .signWith(SignatureAlgorithm.HS256, JWT_SECRET).compact();
     }
 
