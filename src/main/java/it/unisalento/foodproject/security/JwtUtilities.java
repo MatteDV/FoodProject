@@ -54,10 +54,10 @@ public class JwtUtilities {
         }
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", userDetails.getId()); 
-    
-        System.out.println("Generating token for user: " + email + " with ID: " + userDetails.getId());
+        //System.out.println("Generating token for user: " + email + " with ID: " + userDetails.getId());
         return createToken(claims, email);
     }
+    
 
     private String createToken(Map<String, Object> claims, String subject) {
 

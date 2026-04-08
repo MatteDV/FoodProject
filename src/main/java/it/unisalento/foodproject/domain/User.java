@@ -19,7 +19,7 @@ public class User {
     private int weight;
     private int height;
     private String gender;
-    private double activityLevel;   // Sedentario, Leggermente attivo, Attivo, Molto attivo, Estremamente attivo
+    private double activityLevel;
     /*
         Sedentario (poco/nessun esercizio): BMR * 1,2
         Leggermente attivo (1-3 volte/settimana): BMR * 1,375

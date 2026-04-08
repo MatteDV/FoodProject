@@ -123,5 +123,28 @@ public class FoodRestController {
         return foodList;
     }
 
+    @RequestMapping(value = "/searchId/{id}", method = RequestMethod.GET)
+    public FoodDTO getFoodById(@PathVariable String id) {
+        Optional<Food> foodOptional = foodRepository.findById(id);
+        if (foodOptional.isPresent()) {
+            Food food = foodOptional.get();
+            FoodDTO foodDTO = new FoodDTO();
+            foodDTO.setId(food.getId());
+            foodDTO.setName(food.getName());
+            foodDTO.setWeight(food.getWeight());
+            foodDTO.setCalories(food.getCalories());
+            foodDTO.setProtein(food.getProtein());
+            foodDTO.setCarbohydrates(food.getCarbohydrates());
+            foodDTO.setFats(food.getFats());
+            foodDTO.setFiber(food.getFiber());
+            foodDTO.setSugars(food.getSugars());
+            foodDTO.setSodium(food.getSodium());
+            return foodDTO;
+        } else {
+            return null;
+        }
+    }
+
+
 
 }
