@@ -21,6 +21,7 @@ public class FoodRecognitionService {
     private OrtEnvironment env;
     private OrtSession inceptionSession;
     private OrtSession efficientNetSession;
+    private OrtSession resNetSession;
 
     private final List<String> classLabels = Arrays.asList(
         "apple_pie", "baby_back_ribs", "baklava", "beef_carpaccio", "beef_tartare",
@@ -55,10 +56,11 @@ public class FoodRecognitionService {
         // Leggi i modelli direttamente dal JAR come array di byte
         byte[] inceptionModel = new ClassPathResource("/models/inceptionv3.onnx").getInputStream().readAllBytes();
         byte[] effNetModel = new ClassPathResource("/models/efficientnetv2m.onnx").getInputStream().readAllBytes();
-
+        byte[] resNetModel = new ClassPathResource("/models/resnet50.onnx").getInputStream().readAllBytes();
         // Inizializza le sessioni ONNX passando l'array di byte
         inceptionSession = env.createSession(inceptionModel, opts);
         efficientNetSession = env.createSession(effNetModel, opts);
+        resNetSession = env.createSession(resNetModel, opts);
     }
 
     public String recognizeFood(MultipartFile file) throws Exception {
@@ -74,13 +76,16 @@ public class FoodRecognitionService {
         // 3. Esegui la predizione con EfficientNetV2 (300x300, nessuna normalizzazione [0, 255])
         float[] effNetPred = predict(efficientNetSession, originalImage, 300, false);
 
-        // 4. Calcola la media (Ensemble)
+        // 4. Esegui la predizione con ResNet50 (224x224, nessuna normalizzazione [0, 255])
+        float[] resNetPred = predict(resNetSession, originalImage, 224, false);
+
+        // 5. Calcola la media (Ensemble)
         float[] avgPred = new float[classLabels.size()];
         int bestIndex = 0;
         float maxProb = -1.0f;
 
         for (int i = 0; i < classLabels.size(); i++) {
-            avgPred[i] = (inceptionPred[i] + effNetPred[i]) / 2.0f;
+            avgPred[i] = (inceptionPred[i] + effNetPred[i] + resNetPred[i]) / 3.0f;
             
             // Trova la classe con probabilità più alta
             if (avgPred[i] > maxProb) {
