@@ -19,6 +19,7 @@ import it.unisalento.foodproject.dto.FoodDTO;
 import it.unisalento.foodproject.dto.FoodListDTO;
 import it.unisalento.foodproject.repositories.FoodRepository;
 import it.unisalento.foodproject.service.FoodRecognitionService;
+import it.unisalento.foodproject.exceptions.FoodNotFoundException;
 
 @RestController
 @RequestMapping("/api/foods")
@@ -143,6 +144,27 @@ public class FoodRestController {
         } else {
             return null;
         }
+    }
+
+    @RequestMapping(value = "/search/{name}/{weight}", method = RequestMethod.GET)
+    public FoodDTO getFoodByNameAndWeight(@PathVariable String name, @PathVariable String weight) throws FoodNotFoundException {
+        FoodDTO food = new FoodDTO();
+        Optional<Food> foodOptional = foodRepository.findByNameAndWeight(name, weight);
+        if (!foodOptional.isPresent()) {
+            throw new FoodNotFoundException();
+        }
+        Food foundFood = foodOptional.get();
+        food.setId(foundFood.getId());
+        food.setName(foundFood.getName());
+        food.setWeight(foundFood.getWeight());
+        food.setCalories(foundFood.getCalories());
+        food.setProtein(foundFood.getProtein());
+        food.setCarbohydrates(foundFood.getCarbohydrates());
+        food.setFats(foundFood.getFats());
+        food.setFiber(foundFood.getFiber());
+        food.setSugars(foundFood.getSugars());
+        food.setSodium(foundFood.getSodium());
+        return food;
     }
 
 
