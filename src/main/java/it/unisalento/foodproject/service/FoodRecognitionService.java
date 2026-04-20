@@ -14,9 +14,13 @@ import org.springframework.core.io.ClassPathResource;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import it.unisalento.foodproject.exceptions.FoodNotRecognizedException;
 
 @Service
 public class FoodRecognitionService {
+
+    // Soglia minima di confidenza (10%) per considerare il riconoscimento valido
+    private static final float CONFIDENCE_THRESHOLD = 0.1f;
 
     private OrtEnvironment env;
     private OrtSession inceptionSession;
@@ -94,7 +98,15 @@ public class FoodRecognitionService {
             }
         }
 
-        // 5. Restituisci il nome del cibo (p
+        // 6. Controlla se la confidenza è sopra la soglia
+        if (maxProb < CONFIDENCE_THRESHOLD) {
+            throw new FoodNotRecognizedException(
+                "Nessun cibo riconosciuto!" + "\n" + "Confidenza troppo bassa: " + String.format("%.1f%%", maxProb * 100),
+                maxProb
+            );
+        }
+
+        // 7. Restituisci il nome del cibo
         return classLabels.get(bestIndex);
     }
 

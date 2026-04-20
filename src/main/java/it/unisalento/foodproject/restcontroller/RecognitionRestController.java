@@ -18,6 +18,7 @@ import it.unisalento.foodproject.domain.Food;
 import it.unisalento.foodproject.dto.FoodDTO;
 import it.unisalento.foodproject.repositories.FoodRepository;
 import it.unisalento.foodproject.service.FoodRecognitionService;
+import it.unisalento.foodproject.exceptions.FoodNotRecognizedException;
 
 
 @RestController
@@ -99,6 +100,13 @@ public class RecognitionRestController {
             }
             
             return ResponseEntity.ok(response);
+        } catch (FoodNotRecognizedException e) {
+            // L'immagine non contiene un cibo riconoscibile con confidenza sufficiente
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "FOOD_NOT_RECOGNIZED");
+            errorResponse.put("message", e.getMessage());
+            errorResponse.put("confidence", String.format("%.1f%%", e.getConfidence() * 100));
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(errorResponse);
         } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", "Errore durante il riconoscimento: " + e.getMessage());
