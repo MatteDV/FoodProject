@@ -32,43 +32,45 @@ public class FoodRestController {
     // Carica csv valori nutrizionali
     @PostConstruct
     public void loadCsvDataToDatabase() {
-        // Controlla se è vuoto (mai caricato)
-        if (foodRepository.count() == 0) {
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(
-                    new ClassPathResource("nutrition.csv").getInputStream()))) {
-                String line;
-                boolean isFirstLine = true;
-                List<Food> foods = new ArrayList<>();
-                
-                while ((line = br.readLine()) != null) {
-                    if (isFirstLine) {
-                        isFirstLine = false;
-                        continue; // Salta prima riga (header)
-                    }
-                    // Ignora simboli
-                    String[] values = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
-                    if (values.length >= 9) {
-                        // Rimuove doppi apici e spazi vuoti per ogni campo
-                        for (int i = 0; i < values.length; i++) {
-                            values[i] = values[i].replace("\"", "").trim();
-                        }
-                        Food food = new Food();
-                        food.setName(values[0]);
-                        food.setWeight(values[1]);
-                        food.setCalories((int) Double.parseDouble(values[2]));
-                        food.setProtein(Double.parseDouble(values[3]));
-                        food.setCarboHydrates(Double.parseDouble(values[4]));
-                        food.setFats(Double.parseDouble(values[5]));
-                        food.setFiber(Double.parseDouble(values[6]));
-                        food.setSugars(Double.parseDouble(values[7]));
-                        food.setSodium(Double.parseDouble(values[8]));
-                        foods.add(food);
-                    }
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                new ClassPathResource("nutrition.csv").getInputStream()))) {
+            String line;
+            boolean isFirstLine = true;
+            List<Food> foods = new ArrayList<>();
+            
+            while ((line = br.readLine()) != null) {
+                if (isFirstLine) {
+                    isFirstLine = false;
+                    continue; // Salta prima riga (header)
                 }
-                foodRepository.saveAll(foods);
-            } catch (Exception e) {
-                System.err.println("Errore nel caricamento del file CSV: " + e.getMessage());
+                // Ignora simboli
+                String[] values = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+                if (values.length >= 9) {
+                    // Rimuove doppi apici e spazi vuoti per ogni campo
+                    for (int i = 0; i < values.length; i++) {
+                        values[i] = values[i].replace("\"", "").trim();
+                    }
+
+                    String name = values[0];
+                    String weight = values[1];
+
+                    // Cerca il record esistente per aggiornarlo, mantenendo lo stesso ID
+                    Food food = foodRepository.findByNameAndWeight(name, weight).orElse(new Food());
+                    food.setName(name);
+                    food.setWeight(weight);
+                    food.setCalories((int) Double.parseDouble(values[2]));
+                    food.setProtein(Double.parseDouble(values[3]));
+                    food.setCarboHydrates(Double.parseDouble(values[4]));
+                    food.setFats(Double.parseDouble(values[5]));
+                    food.setFiber(Double.parseDouble(values[6]));
+                    food.setSugars(Double.parseDouble(values[7]));
+                    food.setSodium(Double.parseDouble(values[8]));
+                    foods.add(food);
+                }
             }
+            foodRepository.saveAll(foods);
+        } catch (Exception e) {
+            System.err.println("Errore nel caricamento del file CSV: " + e.getMessage());
         }
     }
 
